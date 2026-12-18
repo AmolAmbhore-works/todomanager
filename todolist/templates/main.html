@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% load static %}
+
+{% block title %}
+    This is home page
+{% endblock title %}
+
+{% block content %}
+<div class="container">
+    <img src="{% static 'image/notes.jpeg' %}"
+         alt="notes image"
+         height="300"
+         width="800">
+        <div class="text-center mt-5">
+          <P class="h1">Quick and easy to access</p>
+          <p class="h3">Stay organised. Stay productive</p>
+          <p class="h4">Small steps leads to big results</p>
+
+
+        </div>
+
+{% endblock content %}

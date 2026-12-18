@@ -1,0 +1,20 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+Registration page
+{% endblock title %}
+
+{% block content %}
+
+<div class="container">
+<p class="h2">Registration form</p>
+<form method="post">
+    {% csrf_token %}
+    {{register_form.as_p}}    <!-- it is used to display backend form as_p -->
+    <button type="submit"> Register </button>
+</form>
+</div>
+
+
+{% endblock content %}
