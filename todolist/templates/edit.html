@@ -1,27 +1,44 @@
 {% extends "base.html" %}
 
-{%block title%} edit task  {% endblock title%}
 
-{%block content%} 
-    <div class="container">
-            <form method="POST">
-                    {% csrf_token %}
-
-                    <div class="mb-3">
-                        <input type="text"
-                            class="form-control"
-                            name="task"
-                            placeholder="{{task_obj.task}}", value="{{task_obj.task}}">
-                            <input type="hidden"
-                            name="is_completed", value="{{task_obj.is_completed}}">
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">
-                        Update Task
-                    </button>
-                </form>
-
-    </div>  
+{% block title %}
+Edit Task
+{% endblock title %}
 
 
-{%endblock content%}
+{% block content %}
+
+<div class="container mt-4">
+
+    <div class="card p-4">
+
+        <h2>Edit Task</h2>
+
+        <p>
+            Editing: {{ task_obj.task }}
+        </p>
+
+        <form method="post"
+              action="{% url 'edit_task' task_obj.id %}">
+
+            {% csrf_token %}
+
+            {{ form_data.as_p }}
+
+            <button type="submit"
+                    class="btn btn-success">
+                Update Task
+            </button>
+
+            <a href="{% url 'todolist' %}"
+               class="btn btn-secondary">
+                Cancel
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+{% endblock content %}

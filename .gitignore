@@ -9,3 +9,5 @@ __pycache__/
 *.sqlite3
 .vscode/
 .idea/
+# Private local development tests
+/todolist/test_local.py

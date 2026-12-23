@@ -1,137 +1,415 @@
+
 {% extends "base.html" %}
 
-{% block title%}
-this is todolist page
-{%endblock title%}
- 
-
-
+{% block title %}
+My Tasks
+{% endblock title %}
 
 {% block content %}
-<div class="container">
 
-    <br>
-    {% for message in messages %} 
-    <div class="alert theme-inverse" role="alert">
-        {{message}}
-         <button type="button" class="btn-close ms-auto" data-bs-dismiss="alert" aria-label="Close"></button>
-</div>
-    {%endfor%}
-</br>
-    <form method="POST">
-        {% csrf_token %}
+<style>
+    .task-summary {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 20px;
+    }
 
-        <div class="mb-3">
-            <input type="text"
-                   class="form-control"
-                   name="task"
-                   placeholder="New task"
-                   required>
+    .summary-card {
+        padding: 16px;
+        border: 1px solid #555;
+        border-radius: 10px;
+    }
+
+    .summary-card h3 {
+        margin: 5px 0;
+    }
+
+    .task-progress {
+        height: 8px;
+        background: #666;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .task-progress-fill {
+        height: 100%;
+        background: #22c55e;
+    }
+
+    .task-input-row {
+        display: flex;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .task-input {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .task-checkbox {
+        width: 19px;
+        height: 19px;
+        cursor: pointer;
+        accent-color: #22c55e;
+        flex-shrink: 0;
+    }
+
+    .task-name {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        overflow-wrap: anywhere;
+    }
+
+    .completed-task {
+        text-decoration: line-through;
+        opacity: 0.65;
+    }
+
+    .task-actions {
+        display: flex;
+        gap: 8px;
+    }
+
+    .task-edit {
+        color: white;
+        background: #2563eb;
+        padding: 6px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+    }
+
+    .task-delete {
+        color: white;
+        background: #b91c1c;
+        padding: 6px 12px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+    }
+
+    @media (max-width: 576px) {
+        .task-summary {
+            gap: 6px;
+        }
+
+        .summary-card {
+            padding: 8px;
+        }
+
+        .task-input-row {
+            flex-direction: column;
+            align-items: stretch;
+        }
+    }
+</style>
+
+
+<div class="container mt-4">
+
+    <h2>My Tasks</h2>
+
+    <p>
+        Welcome, {{ user.username }}!
+        Manage your personal tasks.
+    </p>
+
+
+    <!-- Task Statistics -->
+
+    <div class="task-summary">
+
+        <div class="summary-card">
+            <small>Total Tasks</small>
+            <h3>{{ total_tasks }}</h3>
         </div>
 
-        <button type="submit" class="btn btn-primary">
-            Add Task
-        </button>
-    </form>
+        <div class="summary-card">
+            <small>Pending</small>
+            <h3 style="color: #d97706;">
+                {{ pending_tasks }}
+            </h3>
+        </div>
 
-    <br>
+        <div class="summary-card">
+            <small>Completed</small>
+            <h3 style="color: #16a34a;">
+                {{ completed_tasks }}
+            </h3>
+        </div>
 
-    <table class="table table-striped table-light table-bordered table-hover">
-
-        <thead>
-            <tr>
-                <th class="col-7">Task Name</th>
-                <th>Done</th>
-                <th>Edit</th>
-                <th>Delete</th>
-            </tr>
-        </thead>
-
-        <tbody>
-    {% for task in all_task %}
-
-        {% if task.is_completed %}
-        <tr>
-            
-            <td style="background-color: blue; color: white;">
-                 {{ task.task }}
-            </td>
-            <td style="background-color: blue; color: white;">
-                <a href="{% url 'pending_task' task.id%}"><button type="button" class="btn-outline theme-inverse">Marked as pending</button></a>
-            </td>
-            <td style="background-color: blue; color: white;">
-                <a href="{% url 'edit_task' task.id%}"><button type="button" class="btn-outline theme-warning">Edit</button>
-            </td>
-            <td style="background-color: blue; color: white;">
-                <a href="{% url 'delete_task' task.id%}"><button type="button" class="btn-outline theme-danger">Delete</button></a></td>
-        </tr>
-
-        {% else %}
-        <tr>
-            
-            <td>  {{ task.task }}</td>
-            <td><a href="{% url 'complete_task' task.id%}"><button type="button" class="btn-outline theme-success">Marked as completed</button></a></td>
-            <td><a href="{% url 'edit_task' task.id%}"><button type="button" class="btn-outline theme-warning">Edit</button></td>
-            <td><a href="{% url 'delete_task' task.id%}"><button type="button" class="btn-outline theme-danger">Delete</button></a></td>
-        </tr>
-        {% endif %}
-
-    {% empty %}
-        <tr>
-            <td colspan="5">No tasks available.</td>
-        </tr>
-    {% endfor %}
-</tbody>
-
-    </table>
+    </div>
 
 
+    <!-- Completion Progress -->
 
-<nav aria-label="Page navigation">
-    <ul class="pagination justify-content-end">
+    <div class="mb-4">
 
-        <!-- First Page -->
-        <li class="page-item">
-            <a class="page-link" href="?page=1">&lt;&lt;&lt;</a>
-        </li>
+        <p>
+            Completion Progress:
+            {{ completion_percentage }}%
+        </p>
 
-        <!-- Current Page -->
-        <li class="page-item active">
-            <a class="page-link" href="?page={{ all_task.number }}">
-                {{ all_task.number }}
-            </a>
-        </li>
+        <div class="task-progress"
+             role="progressbar"
+             aria-label="Task completion"
+             aria-valuemin="0"
+             aria-valuemax="100"
+             aria-valuenow="{{ completion_percentage }}">
 
-        <!-- Next Page Number -->
-        {% if all_task.has_next %}
-            <li class="page-item">
-                <a class="page-link" href="?page={{ all_task.next_page_number }}">
-                    {{ all_task.next_page_number }}
-                </a>
+            <div class="task-progress-fill"
+                 style="width: {{ completion_percentage }}%;">
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- Add Task -->
+
+    <div class="card p-3 mb-4">
+
+        <h4>Add New Task</h4>
+
+        <form method="post"
+              action="{% url 'todolist' %}">
+
+            {% csrf_token %}
+
+            {{ form_data.non_field_errors }}
+
+            <div class="task-input-row">
+
+                <div class="task-input">
+                    {{ form_data.task.label_tag }}
+                    {{ form_data.task }}
+                    {{ form_data.task.errors }}
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary">
+                    + Add Task
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+
+    <!-- Task List -->
+
+    <div class="table-responsive">
+
+        <table class="table table-bordered">
+
+            <thead>
+                <tr>
+                    <th>Task Name</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <tbody>
+
+                {% for task in all_task %}
+
+                <tr>
+
+                    <td>
+
+                        <form method="post"
+                              action="{% if task.is_completed %}{% url 'pending_task' task.id %}{% else %}{% url 'complete_task' task.id %}{% endif %}">
+
+                            {% csrf_token %}
+
+                            <label class="task-name">
+
+                                <input
+                                    type="checkbox"
+                                    class="task-checkbox"
+                                    {% if task.is_completed %}
+                                        checked
+                                    {% endif %}
+                                    onchange="this.form.requestSubmit()"
+                                    aria-label="Change completion status for {{ task.task }}"
+                                >
+
+                                <span class="{% if task.is_completed %}completed-task{% endif %}">
+
+                                    {{ task.task }}
+
+                                </span>
+
+                            </label>
+
+                            <noscript>
+                                <button type="submit">
+                                    {% if task.is_completed %}
+                                        Mark Pending
+                                    {% else %}
+                                        Mark Complete
+                                    {% endif %}
+                                </button>
+                            </noscript>
+
+                        </form>
+
+                    </td>
+
+
+                    <!-- Current Status -->
+
+                    <td>
+
+                        {% if task.is_completed %}
+
+                            <span style="color: #16a34a;">
+                                Completed
+                            </span>
+
+                        {% else %}
+
+                            <span style="color: #d97706;">
+                                Pending
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+
+                    <!-- Edit and Delete -->
+
+                    <td>
+
+                        <div class="task-actions">
+
+                            <a href="{% url 'edit_task' task.id %}"
+                               class="task-edit">
+                                Edit
+                            </a>
+
+                            <form method="post"
+                                  action="{% url 'delete_task' task.id %}"
+                                  onsubmit="return confirm('Are you sure you want to delete this task?');">
+
+                                {% csrf_token %}
+
+                                <button type="submit"
+                                        class="task-delete">
+                                    Delete
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </td>
+
+                </tr>
+
+                {% empty %}
+
+                <tr>
+
+                    <td colspan="3"
+                        class="text-center p-4">
+
+                        <h5>No tasks yet!</h5>
+
+                        <p>
+                            Add your first task to get started.
+                        </p>
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+
+
+    <!-- Show Pagination Only When Needed -->
+
+    {% if all_task.has_other_pages %}
+
+    <nav aria-label="Task pagination">
+
+        <ul class="pagination justify-content-center">
+
+            {% if all_task.has_previous %}
+
+                <li class="page-item">
+
+                    <a class="page-link" href="?page=1">
+                        First
+                    </a>
+
+                </li>
+
+                <li class="page-item">
+
+                    <a class="page-link"
+                       href="?page={{ all_task.previous_page_number }}">
+                        Previous
+                    </a>
+
+                </li>
+
+            {% endif %}
+
+
+            <li class="page-item active">
+
+                <span class="page-link">
+
+                    Page {{ all_task.number }}
+                    of {{ all_task.paginator.num_pages }}
+
+                </span>
+
             </li>
-        {% endif %}
 
-        <!-- Last Page -->
-        <li class="page-item">
-            <a class="page-link" href="?page={{ all_task.paginator.num_pages }}">
-                &gt;&gt;&gt;
-            </a>
-        </li>
 
-    </ul>
-</nav>
+            {% if all_task.has_next %}
 
+                <li class="page-item">
+
+                    <a class="page-link"
+                       href="?page={{ all_task.next_page_number }}">
+                        Next
+                    </a>
+
+                </li>
+
+                <li class="page-item">
+
+                    <a class="page-link"
+                       href="?page={{ all_task.paginator.num_pages }}">
+                        Last
+                    </a>
+
+                </li>
+
+            {% endif %}
+
+        </ul>
+
+    </nav>
+
+    {% endif %}
 
 </div>
+
 {% endblock content %}
- 
-
-
-
-
-
-{% comment %}
-{% for task in all_task %}
-    {{ task.task }} - {{ task.is_completed }}<br>
-{% endfor %}
-{% endcomment %}

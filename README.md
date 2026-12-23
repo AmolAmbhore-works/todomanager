@@ -1,48 +1,198 @@
 # TodoManager
 
-A Django web application for creating and organizing everyday tasks.
+TodoManager is a web-based task management application built using Django. It helps users organize their daily tasks, track their progress and manage personal to-do lists.
+
+Users can create an account, log in and manage their own tasks without accessing tasks belonging to other users.
 
 ## Features
-- Add, view, edit and delete tasks.
-- Mark tasks completed or pending.
-- Paginated task list (four tasks per page).
-- User registration and Django admin.
+
+- User registration, login and logout.
+- Add, view, edit and delete personal tasks.
+- Mark tasks as completed or pending.
+- Newly created tasks are marked as pending by default.
+- Pending tasks appear before completed tasks, with newer tasks displayed first within each group.
+- View total, pending and completed task counts.
+- Track task completion through a progress bar.
+- Paginated task list with four tasks per page.
+- Dynamic navigation based on login status.
+- Protected task pages and user-specific task access.
+- Django admin panel.
 - Home, About, Contact and Blog pages.
 
-## Tech stack
-Python, Django, SQLite, HTML, CSS and Bootstrap (CDN).
+## Tech Stack
 
-## Local setup
+- **Backend:** Python, Django
+- **Frontend:** HTML, CSS, JavaScript, Bootstrap
+- **Database:** SQLite
+- **Version Control:** Git and GitHub
 
-1. Install Python 3.13 and Git. Clone this repository using the URL shown under GitHub’s Code button, then open a terminal in the folder containing `manage.py`.
-2. Create a virtual environment:
-   ```bash
-   python -m venv .venv
-   ```
-3. Activate it on Windows PowerShell:
-   ```powershell
-   .\.venv\Scripts\Activate.ps1
-   ```
-   On macOS/Linux use `source .venv/bin/activate`.
-4. Install dependencies:
-   ```bash
-   python -m pip install -r requirements.txt
-   ```
-5. Optional local configuration: `.env.example` lists supported environment variables. Settings read operating-system environment variables, not `.env` files automatically. Defaults work locally; a temporary secret key is generated if none is supplied. For a stable local key, generate one with `python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"` and set `DJANGO_SECRET_KEY` in your shell (PowerShell: `$env:DJANGO_SECRET_KEY = "your-generated-key"`; macOS/Linux: `export DJANGO_SECRET_KEY="your-generated-key"`). Never commit real keys.
-6. Create the local database and start the server:
-   ```bash
-   python manage.py migrate
-   python manage.py runserver
-   ```
-7. Open http://127.0.0.1:8000/ in your browser. Task list: `/todolist`; registration: `/account/register/`. Internet access is needed for CDN styling.
-8. Optional admin setup: run `python manage.py createsuperuser` and visit `/admin/`.
+## Local Setup
 
-## Project structure
-- `TodoManager/`: Django configuration and root URL routing.
-- `todolist/`: task model, forms, views, templates and migrations.
-- `users/`: registration form, view and template.
-- `templates/`: shared layout.
-- `static/`: static assets.
+### 1. Clone the repository
 
-## Current limitations
-Registration exists, but login/logout and per-user task isolation are not implemented. Tasks are shared; delete and status-change routes use GET. This is a local development project, not production-ready. No live deployment is supplied.
+Make sure Python 3.13 and Git are installed on your system.
+
+```bash
+git clone https://github.com/AmolAmbhore-works/todomanager.git
+cd todomanager
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+### 3. Activate the virtual environment
+
+Windows PowerShell:
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+macOS/Linux:
+
+```bash
+source .venv/bin/activate
+```
+
+### 4. Install dependencies
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+### 5. Configure environment variables (optional)
+
+The `.env.example` file contains the supported environment variables.
+
+The project reads environment variables from the operating system rather than loading `.env` files automatically. The default settings are sufficient for local development.
+
+To generate a Django secret key:
+
+```bash
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+Set the generated key in your terminal.
+
+Windows PowerShell:
+
+```powershell
+$env:DJANGO_SECRET_KEY = "your-generated-key"
+```
+
+macOS/Linux:
+
+```bash
+export DJANGO_SECRET_KEY="your-generated-key"
+```
+
+Never commit actual secret keys or private environment files to GitHub.
+
+### 6. Apply database migrations
+
+```bash
+python manage.py migrate
+```
+
+### 7. Start the development server
+
+```bash
+python manage.py runserver
+```
+
+Open http://127.0.0.1:8000/ in your browser.
+
+Internet access is required to load Bootstrap styling from the CDN.
+
+## Application Routes
+
+| Page | URL |
+|---|---|
+| Home | `/` |
+| My Tasks | `/todolist` |
+| Registration | `/account/register/` |
+| Login | `/account/login/` |
+| About | `/about` |
+| Contact | `/contact` |
+| Blog | `/blog` |
+| Django Admin | `/admin/` |
+
+Users must log in before accessing their personal task list.
+
+## Django Admin
+
+To access the Django admin panel, create a superuser:
+
+```bash
+python manage.py createsuperuser
+```
+
+Start the server and visit http://127.0.0.1:8000/admin/.
+
+## Project Structure
+
+```text
+todomanager/
+├── TodoManager/
+│   ├── settings.py
+│   └── urls.py
+├── todolist/
+│   ├── migrations/
+│   ├── templates/
+│   ├── models.py
+│   ├── forms.py
+│   ├── views.py
+│   ├── urls.py
+│   └── tests.py
+├── users/
+│   ├── templates/
+│   ├── forms.py
+│   ├── views.py
+│   └── urls.py
+├── templates/
+│   └── base.html
+├── static/
+├── .env.example
+├── .gitignore
+├── manage.py
+├── requirements.txt
+└── README.md
+```
+
+- `TodoManager/` contains the main project configuration and URL routing.
+- `todolist/` handles task management, database models, forms and tests.
+- `users/` handles user registration, login and logout.
+- `templates/` contains the shared website layout.
+- `static/` contains static assets used by the application.
+
+## Security
+
+The application uses Django's built-in authentication and session management. Passwords are stored as hashes rather than plain text.
+
+Task ownership is checked on the backend to prevent users from accessing or modifying other users' tasks. Task deletion, status changes and logout use POST requests with CSRF protection.
+
+
+## Current Project Status
+
+The core functionality of TodoManager is completed and tested locally.
+
+The application currently uses SQLite and Django's development server. It has not been deployed online and is not intended for production use in its current configuration.
+
+## Future Enhancements
+
+- Task deadlines and priorities.
+- Task descriptions and categories.
+- Search and filtering.
+- Improved dashboard and user interface.
+- AI-powered task breakdown.
+- Natural language task creation.
+- Live deployment.
+
+## Author
+
+Amol Ambhore
+
+Developed as an MCA academic project.

@@ -2,19 +2,38 @@
 {% extends "base.html" %}
 
 {% block title %}
-Registration page
+Registration
 {% endblock title %}
 
 {% block content %}
 
-<div class="container">
-<p class="h2">Registration form</p>
-<form method="post">
-    {% csrf_token %}
-    {{register_form.as_p}}    <!-- it is used to display backend form as_p -->
-    <button type="submit"> Register </button>
-</form>
-</div>
+<div class="container mt-4">
 
+    <h2>Create an Account</h2>
+
+    <form method="post">
+
+        {% csrf_token %}
+
+        {{ register_form.as_p }}
+
+        <button type="submit"
+                class="btn btn-primary">
+            Register
+        </button>
+
+    </form>
+
+    <p class="mt-3">
+
+        Already have an account?
+
+        <a href="{% url 'login' %}">
+            Login here
+        </a>
+
+    </p>
+
+</div>
 
 {% endblock content %}
